@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ponto Diária — {{ ano }}</title>
+  <style>
+    :root {
+      --bg: #121212;
+      --card: #1e1e1e;
+      --card-2: #282828;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #333333;
+      --verde: #16a34a;
+      --verde-forte: #15803d;
+      --verde-bg: rgba(22, 163, 74, 0.28);
+      --azul: #2563eb;
+      --azul-claro: #60a5fa;
+      --azul-bg: rgba(37, 99, 235, 0.28);
+      --vermelho: #dc2626;
+      --vermelho-bg: rgba(220, 38, 38, 0.24);
+      --feriado: #f59e0b;
+      --android-accent: #8ab4f8;
+
+      /* Jogo de cores nas letras, números e sinais da área destacada */
+      --cor-sinal: #94a3b8;
+      --cor-trab-titulo: #86efac;
+      --cor-trab-destaque: #4ade80;
+      --cor-trab-texto: #dcfce7;
+      --cor-fer-titulo: #fcd34d;
+      --cor-fer-destaque: #fbbf24;
+      --cor-fer-texto: #fde68a;
+      --cor-dica-scroll: #93c5fd;
+      --cor-btn-hoje: #60a5fa;
+      --cor-leg-hoje: #93c5fd;
+      --cor-leg-trab: #86efac;
+      --cor-leg-pago: #60a5fa;
+      --cor-leg-ntrab: #fca5a5;
+      --cor-leg-fer: #fcd34d;
+      --cor-detalhe-texto: #bfdbfe;
+      --cor-mes-titulo: #ffffff;
+      --cor-mes-contador: #93c5fd;
+      --cor-dia-semana: #e2e8f0;
+      --cor-fim-semana: #fdba74;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Roboto", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 8px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .topo-centro {
+      text-align: center;
+    }
+
+    .topo-centro h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    .data-hora-ao-vivo {
+      margin-top: 4px;
+      font-size: 0.92rem;
+      color: var(--android-accent);
+      font-weight: 600;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 3px;
+    }
+
+    .btn-bater-ponto-gigante {
+      width: 100%;
+      margin-top: 8px;
+      padding: 14px 12px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #22c55e, var(--verde-forte));
+      color: #ffffff;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(22, 163, 74, 0.3);
+    }
+
+    .btn-bater-ponto-gigante:active {
+      transform: scale(0.99);
+    }
+
+    .resumo {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .box-resumo {
+      border-radius: 12px;
+      padding: 8px 4px;
+      border: 1px solid var(--border);
+      text-align: center;
+      min-width: 0;
+    }
+
+    .box-verde {
+      background: var(--verde-bg);
+      border-color: var(--verde);
+    }
+
+    .box-azul {
+      background: var(--azul-bg);
+      border-color: var(--azul-claro);
+    }
+
+    .box-vermelho {
+      background: var(--vermelho-bg);
+      border-color: var(--vermelho);
+    }
+
+    .box-resumo .numero {
+      font-size: 1.28rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .box-resumo .rotulo {
+      font-size: 0.74rem;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .cabecalho-colapsavel {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .seta-colapsavel {
+      font-size: 0.78rem;
+      color: var(--cor-trab-titulo);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .conteudo-colapsavel {
+      display: none;
+      margin-top: 4px;
+    }
+
+    .conteudo-colapsavel.aberto {
+      display: block;
+    }
+
+    .titulo-trab {
+      color: var(--cor-trab-titulo);
+      font-weight: 700;
+    }
+
+    .titulo-fer {
+      color: var(--cor-fer-titulo);
+      font-weight: 700;
+    }
+
+    .sinal-cor {
+      color: var(--cor-sinal);
+      font-weight: 600;
+    }
+
+    .texto-vazio-cor {
+      color: var(--cor-sinal);
+    }
+
+    .lista-simples {
+      margin: 5px 0 0 0;
+      padding-left: 16px;
+      font-size: 0.84rem;
+    }
+
+    .lista-simples li {
+      margin-bottom: 3px;
+    }
+
+    .item-trab-cor {
+      color: var(--cor-trab-texto);
+    }
+
+    .item-trab-cor strong {
+      color: var(--cor-trab-destaque);
+    }
+
+    .selo-pago-lista {
+      color: var(--azul-claro);
+      font-weight: 700;
+    }
+
+    .item-fer-cor {
+      color: var(--cor-fer-texto);
+    }
+
+    .item-fer-cor .fer-nome {
+      color: var(--cor-fer-destaque);
+      font-weight: 600;
+    }
+
+    /* Calendário Anual com Rolagem Horizontal */
+    .cal-card {
+      padding: 10px 8px;
+      overflow: hidden;
+    }
+
+    .cal-dica-scroll {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 0 2px 6px 2px;
+      font-size: 0.75rem;
+      color: var(--cor-dica-scroll);
+      font-weight: 600;
+    }
+
+    .btn-ir-hoje {
+      background: rgba(138, 180, 248, 0.15);
+      color: var(--cor-btn-hoje);
+      border: 1px solid rgba(138, 180, 248, 0.35);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .carrossel-ano {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      gap: 8px;
+      padding: 2px 0 4px 0;
+      width: 100%;
+      min-width: 0;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .carrossel-ano::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mes-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      scroll-snap-align: start;
+      background: #181818;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px 4px;
+    }
+
+    .android-cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px 6px 4px;
+    }
+
+    .android-cal-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--cor-mes-titulo);
+    }
+
+    .indicador-mes {
+      font-size: 0.72rem;
+      color: var(--cor-mes-contador);
+      font-weight: 700;
+    }
+
+    .dias-semana {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 2px;
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--cor-dia-semana);
+      margin-bottom: 4px;
+      font-weight: 700;
+      width: 100%;
+    }
+
+    .dias-semana > div {
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .dias-semana .fim-semana-label {
+      color: var(--cor-fim-semana);
+    }
+
+    .grade-dias {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 2px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .dia-celula {
+      min-width: 0;
+      width: 100%;
+      height: 60px;
+      border-radius: 10px;
+      padding: 4px 2px;
+      border: 1px solid var(--vermelho);
+      background: var(--vermelho-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .dia-celula.vazio {
+      visibility: hidden;
+      pointer-events: none;
+      border: none;
+      background: transparent;
+    }
+
+    .dia-celula.verde {
+      background: var(--verde-bg);
+      border-color: var(--verde);
+    }
+
+    .dia-celula.azul {
+      background: var(--azul-bg);
+      border-color: var(--azul-claro);
+    }
+
+    .dia-celula.feriado-borda {
+      box-shadow: inset 0 0 0 1.5px var(--feriado);
+    }
+
+    .dia-celula.selecionado {
+      outline: 2px solid #ffffff;
+      outline-offset: -2px;
+      opacity: 1;
+    }
+
+    .dia-celula.hoje .num-dia {
+      background: var(--android-accent);
+      color: #0f172a;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .num-dia {
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.15;
+      flex-shrink: 0;
+    }
+
+    .tag-dia-semana {
+      font-size: 0.62rem;
+      color: #d1d5db;
+      font-weight: 600;
+      line-height: 1.1;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tag-hora {
+      font-size: 0.6rem;
+      color: #86efac;
+      font-weight: 700;
+      line-height: 1.1;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dia-celula.azul .tag-hora {
+      color: #93c5fd;
+    }
+
+    .tag-feriado {
+      font-size: 0.56rem;
+      color: var(--feriado);
+      line-height: 1.1;
+      width: 100%;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .legenda {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+      margin-bottom: 6px;
+      padding: 6px 2px 6px 2px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    .leg-hoje { color: var(--cor-leg-hoje); }
+    .leg-trab { color: var(--cor-leg-trab); }
+    .leg-pago { color: var(--cor-leg-pago); }
+    .leg-ntrab { color: var(--cor-leg-ntrab); }
+    .leg-fer { color: var(--cor-leg-fer); }
+
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .dot-verde { background: var(--verde); }
+    .dot-azul { background: var(--azul-claro); }
+    .dot-vermelho { background: var(--vermelho); }
+    .dot-feriado { background: var(--feriado); }
+    .dot-hoje { background: var(--android-accent); }
+
+    .detalhe-dia {
+      margin-bottom: 6px;
+      padding: 0 2px 6px 2px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--cor-detalhe-texto);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .acoes-dia {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+    }
+
+    .acoes-dia form {
+      margin: 0;
+      min-width: 0;
+      display: flex;
+    }
+
+    .btn-marcar-dia,
+    .btn-marcar-pago,
+    .btn-desmarcar-pago,
+    .btn-desmarcar-dia {
+      width: 100%;
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-marcar-dia {
+      background: var(--verde);
+      border: none;
+      color: #ffffff;
+    }
+
+    .btn-marcar-pago {
+      background: var(--azul);
+      border: 1px solid var(--azul-claro);
+      color: #ffffff;
+    }
+
+    .btn-desmarcar-pago {
+      background: rgba(37, 99, 235, 0.16);
+      border: 1px solid var(--azul-claro);
+      color: #93c5fd;
+    }
+
+    .btn-desmarcar-dia {
+      background: rgba(220, 38, 38, 0.18);
+      border: 1px solid var(--vermelho);
+      color: #fca5a5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Bloco Principal: Bater Ponto e Contadores -->
+    <div class="card topo-centro">
+      <h1>Ponto de Diária</h1>
+      <div class="data-hora-ao-vivo">
+        {{ dia_semana_hoje }} • {{ hoje_br }} • <span id="relogio-vivo">{{ hora_atual }}</span>
+      </div>
+      <div class="sub">Visualizando: <strong id="label-mes-ativo">{{ nome_mes_atual }} de {{ ano }}</strong></div>
+
+      <form method="POST" action="{{ url_for('bater_ponto') }}">
+        <input type="hidden" name="data_iso" value="{{ hoje_iso }}" />
+        <input type="hidden" id="hora_ponto" name="hora_registro" value="{{ hora_atual }}" />
+        <button type="submit" class="btn-bater-ponto-gigante">
+          BATER PONTO
+        </button>
+      </form>
+
+      <div class="resumo">
+        <div class="box-resumo box-verde">
+          <div id="resumo-trabalhados" class="numero">{{ calendario_atual.total_trabalhados }}</div>
+          <div class="rotulo">Dias trabalhados</div>
+        </div>
+        <div class="box-resumo box-azul">
+          <div id="resumo-pendentes" class="numero">{{ calendario_atual.total_pendentes }}</div>
+          <div class="rotulo">Dias pendentes</div>
+        </div>
+        <div class="box-resumo box-vermelho">
+          <div id="resumo-nao-trabalhados" class="numero">{{ calendario_atual.total_nao_trabalhados }}</div>
+          <div class="rotulo">Dias não trabalhados</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Listas Acima do Calendário: Dias Trabalhados -->
+    <div class="card">
+      <button
+        type="button"
+        class="cabecalho-colapsavel"
+        onclick="alternarDiasTrabalhados()"
+        aria-expanded="false"
+        aria-controls="conteudo-trabalhados"
+      >
+        <strong id="titulo-trabalhados" class="titulo-trab">Dias Trabalhados em {{ nome_mes_atual }}/{{ ano }}</strong>
+        <span id="seta-trabalhados" class="seta-colapsavel">▼</span>
+      </button>
+      <div id="conteudo-trabalhados" class="conteudo-colapsavel">
+        {% if calendario_atual.registros_do_mes %}
+          <ul class="lista-simples">
+            {% for r in calendario_atual.registros_do_mes %}
+              <li class="item-trab-cor">
+                <strong>Dia {{ r.dia }}</strong> <span class="sinal-cor">({{ r.dia_semana }})</span> <span class="sinal-cor">— às</span> <strong>{{ r.hora_registro }}</strong>{% if r.pago %} <span class="sinal-cor">•</span> <span class="selo-pago-lista">Pago</span>{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="sub texto-vazio-cor" style="margin-top: 4px;">Nenhum dia trabalhado registrado neste mês ainda.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Listas Acima do Calendário: Feriados -->
+    <div class="card">
+      <strong id="titulo-feriados" class="titulo-fer">Feriados de {{ nome_mes_atual }}/{{ ano }}</strong>
+      <div id="conteudo-feriados">
+        {% if calendario_atual.feriados_do_mes %}
+          <ul class="lista-simples">
+            {% for f in calendario_atual.feriados_do_mes %}
+              <li class="item-fer-cor">
+                <strong>Dia {{ f.dia }}</strong> <span class="sinal-cor">({{ f.dia_semana }})</span> <span class="sinal-cor">—</span> <span class="fer-nome">{{ f.nome }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="sub texto-vazio-cor" style="margin-top: 4px;">Nenhum feriado nacional cadastrado neste mês.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Calendário Anual Completo com Rolagem Horizontal -->
+    <div class="card cal-card">
+      <div class="cal-dica-scroll">
+        <span><span class="sinal-cor">◀</span> Deslize para ver os 12 meses <span class="sinal-cor">▶</span></span>
+        <button type="button" class="btn-ir-hoje" onclick="irParaMes(MES_ATUAL, true)">Hoje: {{ hoje_br }}</button>
+      </div>
+
+      <div class="legenda">
+        <span class="leg-hoje"><span class="dot dot-hoje"></span>Hoje</span>
+        <span class="leg-trab"><span class="dot dot-verde"></span>Trabalhado</span>
+        <span class="leg-pago"><span class="dot dot-azul"></span>Pago</span>
+        <span class="leg-ntrab"><span class="dot dot-vermelho"></span>Não trabalhado</span>
+        <span class="leg-fer"><span class="dot dot-feriado"></span>Feriado</span>
+      </div>
+
+      <div id="info-selecionado" class="detalhe-dia">
+        <span>Toque em qualquer dia no calendário para habilitar os botões de marcar.</span>
+      </div>
+
+      <div id="carrossel-ano" class="carrossel-ano">
+        {% for cal_mes in meses_ano %}
+          <div
+            class="mes-slide"
+            id="mes-slide-{{ cal_mes.mes }}"
+            data-mes="{{ cal_mes.mes }}"
+            data-nome-mes="{{ cal_mes.nome_mes }}"
+          >
+            <div class="android-cal-header">
+              <h2>{{ cal_mes.nome_mes }} {{ cal_mes.ano }}</h2>
+              <span class="indicador-mes">{{ cal_mes.mes }}<span class="sinal-cor">/</span>12</span>
+            </div>
+
+            <div class="dias-semana">
+              <div>Seg</div>
+              <div>Ter</div>
+              <div>Qua</div>
+              <div>Qui</div>
+              <div>Sex</div>
+              <div class="fim-semana-label">Sáb</div>
+              <div class="fim-semana-label">Dom</div>
+            </div>
+
+            <div class="grade-dias">
+              {% for semana in cal_mes.semanas %}
+                {% for dia in semana %}
+                  {% if dia.no_mes %}
+                    <button
+                      type="button"
+                      class="dia-celula {{ dia.cor }} {% if dia.feriado %}feriado-borda{% endif %} {% if dia.data_iso == hoje_iso %}hoje{% endif %}"
+                      onclick="selecionarDia(this)"
+                      data-iso="{{ dia.data_iso }}"
+                      data-dia="{{ dia.dia }}"
+                      data-semana="{{ dia.dia_semana }}"
+                      data-trabalhado="{{ '1' if dia.trabalhado else '0' }}"
+                      data-pago="{{ '1' if dia.pago else '0' }}"
+                      data-hora="{{ dia.registro.hora_registro if dia.registro else '' }}"
+                      data-feriado="{{ dia.feriado or '' }}"
+                    >
+                      <span class="num-dia">{{ dia.dia }}</span>
+                      <span class="tag-dia-semana">{{ dia.dia_semana[:3] }}</span>
+                      {% if dia.trabalhado and dia.registro %}
+                        <span class="tag-hora">{{ dia.registro.hora_registro }}</span>
+                      {% elif dia.feriado %}
+                        <span class="tag-feriado">{{ dia.feriado }}</span>
+                      {% endif %}
+                    </button>
+                  {% else %}
+                    <div class="dia-celula vazio" aria-hidden="true"></div>
+                  {% endif %}
+                {% endfor %}
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DADOS_ANO = {{ meses_ano | tojson }};
+    const MES_ATUAL = {{ mes_atual }};
+    const MES_INICIAL = {{ mes_foco }};
+    const ANO_ATUAL = {{ ano }};
+
+    function obterHoraAtualStr() {
+      const agora = new Date();
+      const hh = String(agora.getHours()).padStart(2, "0");
+      const mm = String(agora.getMinutes()).padStart(2, "0");
+      return `${hh}:${mm}`;
+    }
+
+    function atualizarRelogio() {
+      const horaStr = obterHoraAtualStr();
+      const elRelogio = document.getElementById("relogio-vivo");
+      if (elRelogio) {
+        elRelogio.textContent = horaStr;
+      }
+      const elHoraPonto = document.getElementById("hora_ponto");
+      if (elHoraPonto) {
+        elHoraPonto.value = horaStr;
+      }
+    }
+
+    setInterval(atualizarRelogio, 10000);
+
+    function alternarDiasTrabalhados() {
+      const contTrab = document.getElementById("conteudo-trabalhados");
+      const seta = document.getElementById("seta-trabalhados");
+      const botao = document.querySelector(".cabecalho-colapsavel");
+      if (!contTrab) return;
+
+      const vaiAbrir = !contTrab.classList.contains("aberto");
+      contTrab.classList.toggle("aberto", vaiAbrir);
+      if (seta) {
+        seta.textContent = vaiAbrir ? "▲" : "▼";
+      }
+      if (botao) {
+        botao.setAttribute("aria-expanded", vaiAbrir ? "true" : "false");
+      }
+    }
+
+    function atualizarPaineisDoMes(mesNumero) {
+      const dados = DADOS_ANO[mesNumero - 1];
+      if (!dados) return;
+
+      document.getElementById("label-mes-ativo").textContent = `${dados.nome_mes} de ${ANO_ATUAL}`;
+      document.getElementById("resumo-trabalhados").textContent = dados.total_trabalhados;
+      document.getElementById("resumo-pendentes").textContent = dados.total_pendentes;
+      document.getElementById("resumo-nao-trabalhados").textContent = dados.total_nao_trabalhados;
+
+      document.getElementById("titulo-trabalhados").textContent = `Dias Trabalhados em ${dados.nome_mes}/${ANO_ATUAL}`;
+      const contTrab = document.getElementById("conteudo-trabalhados");
+      if (dados.registros_do_mes.length > 0) {
+        const itens = dados.registros_do_mes
+          .map(r => {
+            const seloPago = r.pago ? ` <span class="sinal-cor">•</span> <span class="selo-pago-lista">Pago</span>` : "";
+            return `<li class="item-trab-cor"><strong>Dia ${r.dia}</strong> <span class="sinal-cor">(${r.dia_semana})</span> <span class="sinal-cor">— às</span> <strong>${r.hora_registro}</strong>${seloPago}</li>`;
+          })
+          .join("");
+        contTrab.innerHTML = `<ul class="lista-simples">${itens}</ul>`;
+      } else {
+        contTrab.innerHTML = `<div class="sub texto-vazio-cor" style="margin-top: 4px;">Nenhum dia trabalhado registrado neste mês ainda.</div>`;
+      }
+
+      document.getElementById("titulo-feriados").textContent = `Feriados de ${dados.nome_mes}/${ANO_ATUAL}`;
+      const contFer = document.getElementById("conteudo-feriados");
+      if (dados.feriados_do_mes.length > 0) {
+        const itensF = dados.feriados_do_mes
+          .map(f => `<li class="item-fer-cor"><strong>Dia ${f.dia}</strong> <span class="sinal-cor">(${f.dia_semana})</span> <span class="sinal-cor">—</span> <span class="fer-nome">${f.nome}</span></li>`)
+          .join("");
+        contFer.innerHTML = `<ul class="lista-simples">${itensF}</ul>`;
+      } else {
+        contFer.innerHTML = `<div class="sub texto-vazio-cor" style="margin-top: 4px;">Nenhum feriado nacional cadastrado neste mês.</div>`;
+      }
+    }
+
+    function posicionarNoMesAtual() {
+      const carrossel = document.getElementById("carrossel-ano");
+      const slideAlvo = document.getElementById(`mes-slide-${MES_INICIAL}`);
+      if (carrossel && slideAlvo) {
+        carrossel.scrollLeft = slideAlvo.offsetLeft - carrossel.offsetLeft;
+        atualizarPaineisDoMes(MES_INICIAL);
+      }
+    }
+
+    function irParaMes(mesNumero, suave = true) {
+      const carrossel = document.getElementById("carrossel-ano");
+      const slideAlvo = document.getElementById(`mes-slide-${mesNumero}`);
+      if (carrossel && slideAlvo) {
+        carrossel.scrollTo({
+          left: slideAlvo.offsetLeft - carrossel.offsetLeft,
+          behavior: suave ? "smooth" : "auto",
+        });
+        atualizarPaineisDoMes(mesNumero);
+      }
+    }
+
+    let timerScroll = null;
+    const carrosselEl = document.getElementById("carrossel-ano");
+    if (carrosselEl) {
+      carrosselEl.addEventListener("scroll", () => {
+        clearTimeout(timerScroll);
+        timerScroll = setTimeout(() => {
+          const larguraSlide = carrosselEl.clientWidth;
+          if (larguraSlide > 0) {
+            const indice = Math.round(carrosselEl.scrollLeft / larguraSlide);
+            const mesVisivel = Math.min(12, Math.max(1, indice + 1));
+            atualizarPaineisDoMes(mesVisivel);
+          }
+        }, 80);
+      });
+    }
+
+    function formatarDataBr(iso) {
+      const partes = iso.split("-");
+      if (partes.length !== 3) return iso;
+      return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
+
+    function confirmarNaoTrabalhado(semana, dataBr) {
+      return confirm(`Deseja realmente desmarcar trabalhado de ${semana} (${dataBr})?`);
+    }
+
+    function selecionarDia(el) {
+      document.querySelectorAll(".dia-celula.selecionado").forEach(btn => {
+        btn.classList.remove("selecionado");
+      });
+      el.classList.add("selecionado");
+
+      const iso = el.dataset.iso;
+      const semana = el.dataset.semana;
+      const dataBr = formatarDataBr(iso);
+      const trabalhado = el.dataset.trabalhado === "1";
+      const pago = el.dataset.pago === "1";
+      const hora = el.dataset.hora;
+      const feriado = el.dataset.feriado;
+      const horaAgora = obterHoraAtualStr();
+
+      let statusBase = `<span style="color: #fca5a5; font-weight: 700;">Não trabalhado</span>`;
+      if (trabalhado) {
+        statusBase = `<span style="color: #4ade80; font-weight: 700;">Trabalhado${hora ? ` <span class="sinal-cor">às</span> ${hora}` : ""}</span>`;
+      }
+      const statusPago = pago
+        ? ` <span class="sinal-cor">•</span> <span style="color: #60a5fa; font-weight: 700;">Pago</span>`
+        : "";
+      const feriadoTexto = feriado ? ` <span class="sinal-cor">•</span> <span style="color:#fcd34d;">Feriado: <strong>${feriado}</strong></span>` : "";
+
+      const botaoTrabalhadoHtml = trabalhado
+        ? `<form method="POST" action="/remover/${iso}" onsubmit="return confirmarNaoTrabalhado('${semana.replace(/'/g, "\\'")}', '${dataBr}');">
+             <button type="submit" class="btn-desmarcar-dia">Desmarcar trabalhado</button>
+           </form>`
+        : `<form method="POST" action="/marcar-dia/${iso}">
+             <input type="hidden" name="hora_registro" value="${horaAgora}" />
+             <button type="submit" class="btn-marcar-dia">Marcar trabalhado</button>
+           </form>`;
+
+      const botaoPagoHtml = pago
+        ? `<form method="POST" action="/desmarcar-pago/${iso}">
+             <button type="submit" class="btn-desmarcar-pago">Desmarcar pago</button>
+           </form>`
+        : `<form method="POST" action="/marcar-pago/${iso}">
+             <input type="hidden" name="hora_registro" value="${horaAgora}" />
+             <button type="submit" class="btn-marcar-pago">Marcar pago</button>
+           </form>`;
+
+      document.getElementById("info-selecionado").innerHTML = `
+        <div>
+          <strong style="color:#e0f2fe;">${semana}</strong> <span class="sinal-cor">(${dataBr})</span><br/>
+          <span>${statusBase}${statusPago}${feriadoTexto}</span>
+        </div>
+        <div class="acoes-dia">
+          ${botaoTrabalhadoHtml}
+          ${botaoPagoHtml}
+        </div>
+      `;
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      posicionarNoMesAtual();
+    });
+
+    window.addEventListener("load", () => {
+      posicionarNoMesAtual();
+    });
+  </script>
+</body>
+</html>
